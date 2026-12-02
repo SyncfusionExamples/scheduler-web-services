@@ -1,0 +1,91 @@
+### Requests in the same shape the Syncfusion DataManager (UrlAdaptor) sends.
+### Run from Visual Studio / VS Code REST Client. Change the dates to the week you are looking at.
+
+@host = http://localhost:5180
+@start = 2026-11-29T18:30:00.000Z
+@end = 2026-12-06T18:30:00.000Z
+
+### Load on demand (DataManager url)
+POST {{host}}/api/scheduler/events
+Content-Type: application/json
+
+{
+  "StartDate": "{{start}}",
+  "EndDate": "{{end}}",
+  "params": { "StartDate": "{{start}}", "EndDate": "{{end}}" }
+}
+
+### Load filtered by resource, as the Scheduler sends it with enableLazyLoading (Ids of any level, matched on their own level)
+POST {{host}}/api/scheduler/events
+Content-Type: application/json
+
+{
+  "StartDate": "{{start}}", "EndDate": "{{end}}", "ResourceStartIndex": "0", "ResourceEndIndex": "2", "ResourceId": "101,102,103"
+}
+
+### Insert (DataManager crudUrl)
+POST {{host}}/api/scheduler/events/batch
+Content-Type: application/json
+
+{
+  "action": "insert",
+  "value": {
+    "Id": 0,
+    "Subject": "New ticket review",
+    "StartTime": "2026-12-01T05:30:00.000Z",
+    "EndTime": "2026-12-01T06:30:00.000Z",
+    "StartTimezone": "Asia/Kolkata",
+    "EndTimezone": "Asia/Kolkata",
+    "IsAllDay": false,
+    "ResourceID1": 1, "ResourceID2": 11, "ResourceID3": 101
+  },
+  "params": { "StartDate": "{{start}}", "EndDate": "{{end}}" }
+}
+
+### Batch: edit one occurrence of a series (replace 1 with the series Id)
+POST {{host}}/api/scheduler/events/batch
+Content-Type: application/json
+
+{
+  "action": "batch",
+  "added": [
+    { "Id": 9001, "Subject": "Standup (moved)", "StartTime": "2026-12-03T04:30:00.000Z", "EndTime": "2026-12-03T04:45:00.000Z", "RecurrenceID": 1 }
+  ],
+  "changed": [],
+  "deleted": [],
+  "params": { "StartDate": "{{start}}", "EndDate": "{{end}}" }
+}
+
+### Remove
+POST {{host}}/api/scheduler/events/batch
+Content-Type: application/json
+
+{
+  "action": "remove",
+  "key": 2,
+  "keyColumn": "Id"
+}
+
+### Single event
+GET {{host}}/api/scheduler/events/1
+
+### Resources for level 3 (agents)
+GET {{host}}/api/scheduler/resources?level=3
+
+### Health
+GET {{host}}/health
+
+### Perf: profiles that can be loaded
+GET {{host}}/api/perf/profiles
+
+### Perf: current profile, delay and counts
+GET {{host}}/api/perf/settings
+
+### Perf: load profile M (~504k events)
+POST {{host}}/api/perf/seed?profile=M
+
+### Perf: add 150 ms ± 100 ms to every Scheduler request
+PUT {{host}}/api/perf/settings
+Content-Type: application/json
+
+{ "DelayMs": 150, "JitterMs": 100 }
